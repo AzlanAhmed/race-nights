@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Race Nights</string>
+    <string name="title_activity_main">Race Nights</string>
+    <string name="package_name">com.rayan.racenights</string>
+    <string name="custom_url_scheme">com.rayan.racenights</string>
+</resources>

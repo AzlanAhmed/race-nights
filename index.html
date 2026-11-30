@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Race Nights — a community for drivers who meet after dark." />
+  <meta name="theme-color" content="#0e0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Race Nights" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <title>Race Nights</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <a class="brand" href="#home" data-view="home">
+        <span class="brand__mark" aria-hidden="true">R</span>
+        <span class="brand__name">RACE<span>NIGHTS</span></span>
+      </a>
+
+      <nav class="topnav" aria-label="Main navigation">
+        <button class="topnav__link is-active" data-view="home">Home</button>
+        <button class="topnav__link" data-view="events">Track nights</button>
+        <button class="topnav__link" data-view="members">Drivers</button>
+        <button class="topnav__link" data-view="profile">My profile</button>
+      </nav>
+
+      <button class="icon-btn install-btn" id="installBtn" aria-label="Install app" title="Install app">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+      </button>
+    </header>
+
+    <main class="main" id="content">
+      <!-- HOME -->
+      <section class="view is-active" id="view-home">
+        <div class="hero">
+          <div class="hero__copy">
+            <span class="eyebrow">Next meet</span>
+            <h1 id="nextTitle">—</h1>
+            <p id="nextMeta">Loading track nights…</p>
+            <div class="countdown" id="countdown" aria-live="polite">--:--:--</div>
+          </div>
+          <div class="hero__flag" aria-hidden="true"></div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="section-head">
+          <h2>Upcoming track nights</h2>
+          <button class="text-link" data-view="events">View all →</button>
+        </div>
+        <div class="event-list" id="homeEvents"></div>
+      </section>
+
+      <!-- EVENTS -->
+      <section class="view" id="view-events">
+        <div class="section-head">
+          <h1 class="page-title">Track nights</h1>
+          <p class="page-sub">Most meetups start around midnight. Show up, drive clean, respect the lot.</p>
+        </div>
+        <div class="chips" id="eventFilters" role="tablist" aria-label="Event type"></div>
+        <div class="event-list" id="allEvents"></div>
+      </section>
+
+      <!-- MEMBERS -->
+      <section class="view" id="view-members">
+        <div class="section-head">
+          <h1 class="page-title">Drivers</h1>
+          <p class="page-sub">Profiles from the local scene.</p>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="memberSearch" placeholder="Search name, car or handle…" aria-label="Search drivers" />
+        </label>
+        <div class="member-grid" id="memberGrid"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="section-head">
+          <h1 class="page-title">My profile</h1>
+          <p class="page-sub">This profile is saved on this device.</p>
+        </div>
+        <div class="profile-layout">
+          <article class="profile-card" id="profileCard"></article>
+          <form class="profile-form" id="profileForm">
+            <h2>Edit profile</h2>
+            <label>Display name<input name="name" maxlength="28" required /></label>
+            <label>Handle<input name="handle" maxlength="24" placeholder="@handle" /></label>
+            <label>Car<input name="car" maxlength="40" placeholder="e.g. Nissan 240SX" /></label>
+            <label>Role<input name="role" maxlength="28" placeholder="Drifter, sprinter, photographer…" /></label>
+            <label>Bio<textarea name="bio" rows="3" maxlength="180"></textarea></label>
+            <button class="btn btn--primary" type="submit">Save profile</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-nav__item is-active" data-view="home"><span class="bn-icon">⌂</span><span>Home</span></button>
+      <button class="bottom-nav__item" data-view="events"><span class="bn-icon">◷</span><span>Nights</span></button>
+      <button class="bottom-nav__item" data-view="members"><span class="bn-icon">♕</span><span>Drivers</span></button>
+      <button class="bottom-nav__item" data-view="profile"><span class="bn-icon">◉</span><span>Profile</span></button>
+    </nav>
+  </div>
+
+  <div class="overlay" id="detailModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal__close" id="detailClose" aria-label="Close">&times;</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>

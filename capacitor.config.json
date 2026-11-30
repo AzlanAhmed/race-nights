@@ -1,0 +1,8 @@
+{
+  "appId": "com.rayan.racenights",
+  "appName": "Race Nights",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
