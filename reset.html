@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0f14" />
+  <title>Reset password — Race Nights</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .reset { position: static; min-height: 100vh; }
+    .reset .auth__panel { width: min(460px, 100%); }
+    .reset h1 { margin: 4px 0 8px; font-size: 26px; letter-spacing: -1px; }
+    .reset__brand { display: flex; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <main class="auth reset">
+    <section class="auth__panel">
+      <a class="brand reset__brand" href="./index.html" aria-label="Race Nights">
+        <span class="brand__mark" aria-hidden="true">R</span>
+        <span class="brand__name">RACE<span>NIGHTS</span></span>
+      </a>
+
+      <div id="resetIntro">
+        <h1>Set a new password</h1>
+        <p class="auth__fine">Checking your reset link…</p>
+      </div>
+
+      <form class="auth__form" id="resetForm" hidden>
+        <h1>Set a new password</h1>
+        <label class="auth__field">New password
+          <span class="pw">
+            <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required />
+            <button type="button" class="pw__toggle" data-toggle-pw aria-label="Show password">Show</button>
+          </span>
+        </label>
+        <label class="auth__field">Confirm password
+          <input name="confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Type it again" required />
+        </label>
+        <button class="btn btn--primary auth__submit" type="submit">Update password</button>
+      </form>
+
+      <p class="auth__msg" id="resetMessage" hidden role="alert"></p>
+      <a class="auth__link" href="./index.html" style="display:inline-block;margin-top:12px">Back to Race Nights</a>
+    </section>
+  </main>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const cfg = window.RN_CONFIG || {};
+      const form = document.getElementById('resetForm');
+      const intro = document.getElementById('resetIntro');
+      const message = document.getElementById('resetMessage');
+      const input = form.elements.password;
+
+      function say(text, kind) {
+        message.textContent = text;
+        message.hidden = !text;
+        message.dataset.kind = kind || 'error';
+      }
+
+      if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase) {
+        say('This build is not connected to the backend.');
+        return;
+      }
+
+      const client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+
+      let ready = false;
+      function enableForm() {
+        if (ready) return;
+        ready = true;
+        intro.hidden = true;
+        form.hidden = false;
+        input.focus();
+      }
+
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+      if (hash.get('error_description')) {
+        say(decodeURIComponent(hash.get('error_description')).replace(/\+/g, ' '));
+      }
+
+      client.auth.onAuthStateChange(function (event, session) {
+        if (event === 'PASSWORD_RECOVERY' || (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION'))) {
+          enableForm();
+        }
+      });
+
+      client.auth.getSession().then(function (res) {
+        if (res.data && res.data.session) enableForm();
+        else setTimeout(function () {
+          if (!ready) say('This reset link is invalid or has expired. Request a new one from the sign-in screen.');
+        }, 1500);
+      }).catch(function () {
+        say('Could not reach the server. Check your connection and reload.');
+      });
+
+      document.addEventListener('click', function (e) {
+        const toggle = e.target.closest('[data-toggle-pw]');
+        if (!toggle) return;
+        const field = toggle.parentElement.querySelector('input');
+        const show = field.type === 'password';
+        field.type = show ? 'text' : 'password';
+        toggle.textContent = show ? 'Hide' : 'Show';
+      });
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const password = form.elements.password.value;
+        const confirm = form.elements.confirm.value;
+        if (password.length < 8) return say('Use at least 8 characters.');
+        if (password !== confirm) return say('The two passwords don’t match.');
+
+        const btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = 'Updating…';
+        try {
+          const { error } = await client.auth.updateUser({ password });
+          if (error) throw error;
+          form.hidden = true;
+          say('Password updated. Open Race Nights and sign in with your new password.', 'ok');
+        } catch (err) {
+          say(err.message || 'Could not update the password.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Update password';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

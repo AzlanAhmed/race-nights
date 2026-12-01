@@ -1,13 +1,16 @@
 {
   "name": "race-community",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "An installable, local-first community PWA for drivers who meet after dark — profiles, track nights, RSVPs, and a live countdown to midnight.",
   "main": "app.js",
   "scripts": {
     "web": "node scripts/sync-web.mjs",
     "sync:android": "node scripts/sync-web.mjs && cap sync android",
     "apk": "node scripts/sync-web.mjs && cap sync android && cd android && gradlew.bat assembleDebug",
-    "open:android": "cap open android"
+    "open:android": "cap open android",
+    "serve": "npx --yes http-server -p 4173 -c-1 -a 127.0.0.1 .",
+    "test:api": "node scripts/test-flow.mjs",
+    "test:ui": "node scripts/ui-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +19,10 @@
   "dependencies": {
     "@capacitor/android": "9.0.0",
     "@capacitor/cli": "9.0.0",
-    "@capacitor/core": "9.0.0"
+    "@capacitor/core": "9.0.0",
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
   }
 }

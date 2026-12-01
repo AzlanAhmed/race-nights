@@ -17,7 +17,92 @@
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
 
-  <div class="app" id="app">
+  <div class="offline-bar" id="offlineBar" hidden>You’re offline — sign-in and updates need a connection.</div>
+
+  <!-- Boot -->
+  <div class="boot" id="bootScreen">
+    <span class="brand__mark" aria-hidden="true">R</span>
+    <span class="boot__text">Loading Race Nights…</span>
+    <span class="spinner" aria-hidden="true"></span>
+  </div>
+
+  <!-- Auth -->
+  <div class="auth" id="authScreen" hidden>
+    <div class="auth__shell">
+      <section class="auth__intro">
+        <a class="brand" href="#" aria-label="Race Nights">
+          <span class="brand__mark" aria-hidden="true">R</span>
+          <span class="brand__name">RACE<span>NIGHTS</span></span>
+        </a>
+        <h1>After dark,<br />the city is ours.</h1>
+        <p>Join the local scene. Driver profiles, midnight track nights, and RSVPs — all in one place.</p>
+        <ul class="auth__points">
+          <li><span>01</span> Create your driver profile and garage</li>
+          <li><span>02</span> Find track nights around midnight</li>
+          <li><span>03</span> RSVP, show up, drive clean</li>
+        </ul>
+        <div class="auth__flag" aria-hidden="true"></div>
+      </section>
+
+      <section class="auth__panel">
+        <a class="brand auth__brand" href="#" aria-label="Race Nights">
+          <span class="brand__mark" aria-hidden="true">R</span>
+          <span class="brand__name">RACE<span>NIGHTS</span></span>
+        </a>
+        <div class="auth__tabs" role="tablist" aria-label="Account">
+          <button class="auth__tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Sign in</button>
+          <button class="auth__tab" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form class="auth__form" id="signinForm" novalidate>
+          <label class="auth__field">Email
+            <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+          </label>
+          <label class="auth__field">Password
+            <span class="pw">
+              <input name="password" type="password" autocomplete="current-password" placeholder="Your password" required />
+              <button type="button" class="pw__toggle" data-toggle-pw aria-label="Show password">Show</button>
+            </span>
+          </label>
+          <button class="btn btn--primary auth__submit" type="submit">Sign in</button>
+          <button class="auth__link" type="button" id="forgotBtn">Forgot password?</button>
+        </form>
+
+        <form class="auth__form" id="signupForm" hidden novalidate>
+          <label class="auth__field">Username
+            <input name="username" maxlength="24" autocomplete="username" placeholder="e.g. nova" required />
+          </label>
+          <label class="auth__field">Email
+            <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+          </label>
+          <label class="auth__field">Password
+            <span class="pw">
+              <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required />
+              <button type="button" class="pw__toggle" data-toggle-pw aria-label="Show password">Show</button>
+            </span>
+          </label>
+          <label class="auth__field">Your ride <span class="auth__opt">optional</span>
+            <input name="car" maxlength="40" placeholder="e.g. Nissan 240SX" />
+          </label>
+          <button class="btn btn--primary auth__submit" type="submit">Create account</button>
+          <p class="auth__fine">Keep it clean and respect the lot. Your password is hashed by Supabase — nobody can read it.</p>
+        </form>
+
+        <p class="auth__msg" id="authMessage" role="alert"></p>
+
+        <div class="auth__confirm" id="authConfirm" hidden>
+          <span class="auth__confirm-icon" aria-hidden="true">✉</span>
+          <h2>Confirm your email</h2>
+          <p>We sent a link to <b id="confirmEmail">your inbox</b>. Open it, then come back and sign in.</p>
+          <button class="btn" type="button" id="resendBtn">Resend email</button>
+          <button class="auth__link" type="button" id="backToSignin">Back to sign in</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div class="app" id="app" hidden>
     <header class="topbar">
       <a class="brand" href="#home" data-view="home">
         <span class="brand__mark" aria-hidden="true">R</span>
@@ -31,6 +116,7 @@
         <button class="topnav__link" data-view="profile">My profile</button>
       </nav>
 
+      <button class="avatar avatar--chip" id="meChip" aria-label="Open my profile" title="My profile">ME</button>
       <button class="icon-btn install-btn" id="installBtn" aria-label="Install app" title="Install app">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
       </button>
@@ -60,9 +146,12 @@
 
       <!-- EVENTS -->
       <section class="view" id="view-events">
-        <div class="section-head">
-          <h1 class="page-title">Track nights</h1>
-          <p class="page-sub">Most meetups start around midnight. Show up, drive clean, respect the lot.</p>
+        <div class="section-head section-head--split">
+          <div>
+            <h1 class="page-title">Track nights</h1>
+            <p class="page-sub">Most meetups start around midnight. Show up, drive clean, respect the lot.</p>
+          </div>
+          <button class="btn btn--primary" id="hostBtn">Host a run</button>
         </div>
         <div class="chips" id="eventFilters" role="tablist" aria-label="Event type"></div>
         <div class="event-list" id="allEvents"></div>
@@ -72,7 +161,7 @@
       <section class="view" id="view-members">
         <div class="section-head">
           <h1 class="page-title">Drivers</h1>
-          <p class="page-sub">Profiles from the local scene.</p>
+          <p class="page-sub">Real profiles from the local scene.</p>
         </div>
         <label class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -83,18 +172,22 @@
 
       <!-- PROFILE -->
       <section class="view" id="view-profile">
-        <div class="section-head">
-          <h1 class="page-title">My profile</h1>
-          <p class="page-sub">This profile is saved on this device.</p>
+        <div class="section-head section-head--split">
+          <div>
+            <h1 class="page-title">My profile</h1>
+            <p class="page-sub" id="profileEmail">—</p>
+          </div>
+          <button class="btn" id="signOutBtn">Sign out</button>
         </div>
         <div class="profile-layout">
           <article class="profile-card" id="profileCard"></article>
           <form class="profile-form" id="profileForm">
             <h2>Edit profile</h2>
-            <label>Display name<input name="name" maxlength="28" required /></label>
+            <label>Username<input name="username" maxlength="24" required /></label>
             <label>Handle<input name="handle" maxlength="24" placeholder="@handle" /></label>
             <label>Car<input name="car" maxlength="40" placeholder="e.g. Nissan 240SX" /></label>
             <label>Role<input name="role" maxlength="28" placeholder="Drifter, sprinter, photographer…" /></label>
+            <label>Phone <span class="auth__opt">private</span><input name="phone" maxlength="20" inputmode="tel" placeholder="Only you can see this" /></label>
             <label>Bio<textarea name="bio" rows="3" maxlength="180"></textarea></label>
             <button class="btn btn--primary" type="submit">Save profile</button>
           </form>
@@ -110,6 +203,7 @@
     </nav>
   </div>
 
+  <!-- Event detail -->
   <div class="overlay" id="detailModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
       <button class="modal__close" id="detailClose" aria-label="Close">&times;</button>
@@ -117,11 +211,41 @@
     </div>
   </div>
 
+  <!-- Host a run -->
+  <div class="overlay" id="createModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <button class="modal__close" id="createClose" aria-label="Close">&times;</button>
+      <h2 id="createTitle">Host a run</h2>
+      <form class="create-form" id="createForm">
+        <label>Title<input name="title" maxlength="80" required placeholder="Midnight sprint — riverside" /></label>
+        <label>Venue<input name="venue" maxlength="80" required placeholder="Riverside Industrial Lot" /></label>
+        <div class="create-form__row">
+          <label>Date<input name="date" type="date" required /></label>
+          <label>Time<input name="time" type="time" required value="00:00" /></label>
+        </div>
+        <label>Type
+          <select name="type">
+            <option>Sprint</option>
+            <option>Drift</option>
+            <option>Street</option>
+            <option>Meet</option>
+          </select>
+        </label>
+        <label>Details<textarea name="description" rows="3" maxlength="240" placeholder="Roll-in time, rules, what to bring…"></textarea></label>
+        <button class="btn btn--primary" type="submit">Publish run</button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="store.js"></script>
   <script src="app.js"></script>
+  <script src="auth.js"></script>
   <script>
-    if ('serviceWorker' in navigator) {
+    if (!window.Capacitor && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW failed:', err));
       });

@@ -1,12 +1,17 @@
 /* Service worker: offline app shell for Race Nights */
 
-const CACHE_NAME = 'race-nights-v1';
+const CACHE_NAME = 'race-nights-v2';
 
 const APP_SHELL = [
   './',
   './index.html',
+  './reset.html',
   './styles.css',
   './app.js',
+  './auth.js',
+  './store.js',
+  './config.js',
+  './vendor/supabase.js',
   './manifest.webmanifest',
   './favicon.png',
   './icons/icon-192.png',
@@ -32,21 +37,44 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // never cache Supabase/API traffic
+
+  const isDocument = request.mode === 'navigate';
+  const isCode = /\.(?:js|css|html|webmanifest)$/.test(url.pathname);
+
+  // Network-first for documents and code so updates land immediately,
+  // falling back to the cached shell when offline.
+  if (isDocument || isCode) {
+    event.respondWith(
+      fetch(request)
         .then((response) => {
-          if (response && response.ok && new URL(request.url).origin === self.location.origin) {
+          if (response && response.ok) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return response;
         })
-        .catch(() => {
-          if (request.mode === 'navigate') return caches.match('./index.html');
-          return Response.error();
-        });
+        .catch(() =>
+          caches.match(request).then((cached) => cached || (isDocument ? caches.match('./index.html') : Response.error()))
+        )
+    );
+    return;
+  }
+
+  // Cache-first for images and other static assets.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => Response.error());
     })
   );
 });
